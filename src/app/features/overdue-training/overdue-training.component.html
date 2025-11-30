@@ -1,0 +1,205 @@
+<!-- src/app/features/overdue-training/overdue-training.component.html -->
+
+<div class="page-container">
+  <div class="container">
+    <div class="header">
+      <h2>Overdue Training Report</h2>
+      <div class="header-actions">
+        <button 
+          class="toggle-drag-btn"
+          [class.active]="isDraggingEnabled"
+          (click)="toggleDragging()"
+          title="Toggle drag and drop"
+        >
+          {{ isDraggingEnabled ? '🔒 Lock Order' : '🔓 Enable Reorder' }}
+        </button>
+        <button 
+          class="export-btn"
+          (click)="exportToCSV()"
+          [disabled]="filteredSessions.length === 0"
+        >
+          📥 Export CSV
+        </button>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <form [formGroup]="filterForm" class="filter-form">
+      <div class="filter-row">
+        <div class="form-group">
+          <label for="startDate">Start Date</label>
+          <input 
+            type="date" 
+            id="startDate" 
+            formControlName="startDate"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="endDate">End Date</label>
+          <input 
+            type="date" 
+            id="endDate" 
+            formControlName="endDate"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="trainingType">Training Type</label>
+          <select id="trainingType" formControlName="trainingType">
+            <option value="">All Types</option>
+            <option *ngFor="let type of trainingTypes" [value]="type">{{ type }}</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <button 
+            type="button" 
+            class="reset-btn" 
+            (click)="resetFilters()"
+          >
+            Reset Filters
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <!-- Loading State -->
+    <div class="loading" *ngIf="isLoading">
+      <div class="spinner"></div>
+      <p>Loading training sessions...</p>
+    </div>
+
+    <!-- Error Message -->
+    <div class="error-message" *ngIf="errorMessage && !isLoading">
+      {{ errorMessage }}
+    </div>
+
+    <!-- Training Sessions Table -->
+    <div class="table-container" *ngIf="!isLoading && !errorMessage">
+      <div class="results-info">
+        <p>
+          <strong>{{ filteredSessions.length }}</strong> overdue training session(s) found
+          <span *ngIf="filteredSessions.length !== allTrainingSessions.length">
+            (filtered from {{ allTrainingSessions.length }} total)
+          </span>
+        </p>
+        <p class="drag-hint" *ngIf="isDraggingEnabled">
+          💡 Drag and drop rows to reorder them
+        </p>
+      </div>
+
+      <!-- Desktop Table View -->
+      <div class="table-wrapper desktop-view">
+        <table>
+          <thead>
+            <tr>
+              <th *ngIf="isDraggingEnabled" class="drag-handle-header">⋮⋮</th>
+              <th>#</th>
+              <th>Employee Name</th>
+              <th>Training Type</th>
+              <th>Due Date</th>
+              <th>Status</th>
+              <th>Days Overdue</th>
+            </tr>
+          </thead>
+          <tbody 
+            cdkDropList
+            (cdkDropListDropped)="onDrop($event)"
+            [cdkDropListDisabled]="!isDraggingEnabled"
+          >
+            <tr 
+              *ngFor="let session of filteredSessions; let i = index"
+              cdkDrag
+              [cdkDragDisabled]="!isDraggingEnabled"
+              [class.draggable]="isDraggingEnabled"
+            >
+              <td *ngIf="isDraggingEnabled" class="drag-handle" cdkDragHandle>
+                <div class="drag-icon">⋮⋮</div>
+              </td>
+              <td>{{ i + 1 }}</td>
+              <td class="employee-name">{{ session.employeeName }}</td>
+              <td>{{ session.trainingType }}</td>
+              <td>{{ formatDate(session.dueDate) }}</td>
+              <td>
+                <span class="status-badge" [ngClass]="getStatusClass(session.status)">
+                  {{ session.status | uppercase }}
+                </span>
+              </td>
+              <td>
+                <span class="days-overdue" *ngIf="getDaysOverdue(session.dueDate) > 0">
+                  {{ getDaysOverdue(session.dueDate) }} days
+                </span>
+                <span *ngIf="getDaysOverdue(session.dueDate) === 0">-</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Mobile Card View -->
+      <div 
+        class="mobile-view"
+        cdkDropList
+        (cdkDropListDropped)="onDrop($event)"
+        [cdkDropListDisabled]="!isDraggingEnabled"
+      >
+        <div 
+          class="training-card"
+          *ngFor="let session of filteredSessions; let i = index"
+          cdkDrag
+          [cdkDragDisabled]="!isDraggingEnabled"
+          [class.draggable]="isDraggingEnabled"
+        >
+          <div class="card-header">
+            <div class="card-number">{{ i + 1 }}</div>
+            <div class="drag-handle-mobile" *ngIf="isDraggingEnabled" cdkDragHandle>⋮⋮</div>
+          </div>
+          
+          <div class="card-content">
+            <h4>{{ session.employeeName }}</h4>
+            <div class="card-detail">
+              <span class="detail-label">Training:</span>
+              <span>{{ session.trainingType }}</span>
+            </div>
+            <div class="card-detail">
+              <span class="detail-label">Due Date:</span>
+              <span>{{ formatDate(session.dueDate) }}</span>
+            </div>
+            <div class="card-detail">
+              <span class="detail-label">Status:</span>
+              <span class="status-badge" [ngClass]="getStatusClass(session.status)">
+                {{ session.status | uppercase }}
+              </span>
+            </div>
+            <div class="card-detail" *ngIf="getDaysOverdue(session.dueDate) > 0">
+              <span class="detail-label">Days Overdue:</span>
+              <span class="days-overdue">{{ getDaysOverdue(session.dueDate) }} days</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- No Results -->
+      <div class="no-results" *ngIf="filteredSessions.length === 0">
+        <p>No overdue training sessions found.</p>
+        <p class="hint">Try adjusting your filters or check back later.</p>
+      </div>
+    </div>
+
+    <!-- Info Card -->
+    <div class="info-card">
+      <div class="info-icon">ℹ️</div>
+      <div class="info-content">
+        <h4>About This Report</h4>
+        <ul>
+          <li><strong>Overdue:</strong> Training sessions past their due date</li>
+          <li><strong>Filtering:</strong> Use date range and type filters to narrow results</li>
+          <li><strong>Reordering:</strong> Enable drag-and-drop to prioritize sessions</li>
+          <li><strong>Export:</strong> Download the current view as a CSV file</li>
+          <li><strong>Updates:</strong> Data refreshes when filters are applied</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,227 @@
+<!-- src/app/features/admin-dashboard/admin-dashboard.component.html -->
+
+<div class="page-container">
+  <div class="container">
+    <div class="header">
+      <h2>Admin Dashboard</h2>
+      <button 
+        class="export-btn"
+        (click)="exportReport()"
+        [disabled]="!dashboardData || isGenerating"
+      >
+        📥 Export Report
+      </button>
+    </div>
+
+    <!-- Configuration Form -->
+    <form [formGroup]="dashboardForm" class="config-form">
+      <div class="form-section">
+        <h3>Report Configuration</h3>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="timeFrame">Select Time Frame</label>
+            <select id="timeFrame" formControlName="timeFrame">
+              <option value="weekly">Weekly</option>
+              <option value="monthly">Monthly</option>
+              <option value="yearly">Yearly</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="checkbox-group">
+          <div class="checkbox-item">
+            <input 
+              type="checkbox" 
+              id="topPerformers" 
+              formControlName="includeTopPerformers"
+            >
+            <label for="topPerformers">Include Top Performers</label>
+          </div>
+
+          <div class="checkbox-item">
+            <input 
+              type="checkbox" 
+              id="departmentBreakdown" 
+              formControlName="includeDepartmentBreakdown"
+            >
+            <label for="departmentBreakdown">Include Department-wise Breakdown</label>
+          </div>
+
+          <div class="checkbox-item">
+            <input 
+              type="checkbox" 
+              id="trainingStats" 
+              formControlName="includeTrainingStats"
+            >
+            <label for="trainingStats">Include Training Statistics</label>
+          </div>
+        </div>
+
+        <button 
+          type="button" 
+          class="generate-btn"
+          (click)="generateReport()"
+          [disabled]="isGenerating"
+        >
+          <span *ngIf="!isGenerating">🔄 Generate Report</span>
+          <span *ngIf="isGenerating">Generating...</span>
+        </button>
+      </div>
+    </form>
+
+    <!-- Error Message -->
+    <div class="error-message" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <!-- Dashboard Content -->
+    <div class="dashboard-content" *ngIf="dashboardData && !isGenerating">
+      <div class="report-header">
+        <h3>Report for {{ getTimeFrameLabel() }}</h3>
+        <p class="report-date">Generated on {{ reportDate | date:'medium' }}</p>
+      </div>
+
+      <!-- Top Performers Section -->
+      <div class="section" *ngIf="includeTopPerformers && dashboardData.topPerformers">
+        <div class="section-header">
+          <h4>🏆 Top Performers</h4>
+          <span class="badge">{{ dashboardData.topPerformers.length }}</span>
+        </div>
+        
+        <div class="performers-grid">
+          <div 
+            class="performer-card" 
+            *ngFor="let performer of dashboardData.topPerformers; let i = index"
+          >
+            <div class="rank-badge" [class]="'rank-' + (i + 1)">
+              #{{ i + 1 }}
+            </div>
+            <div class="performer-info">
+              <h5>{{ performer.name }}</h5>
+              <p class="performer-email">{{ performer.email }}</p>
+              <div class="performer-score">
+                <span class="score-label">Average Score:</span>
+                <span 
+                  class="score-value"
+                  [ngClass]="getPerformanceClass(performer.averageScore || 0)"
+                >
+                  {{ performer.averageScore?.toFixed(1) }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="no-data" *ngIf="dashboardData.topPerformers.length === 0">
+          <p>No top performers data available for this period.</p>
+        </div>
+      </div>
+
+      <!-- Department Breakdown Section -->
+      <div class="section" *ngIf="includeDepartmentBreakdown && dashboardData.departmentBreakdown">
+        <div class="section-header">
+          <h4>📊 Department-wise Breakdown</h4>
+          <span class="badge">{{ dashboardData.departmentBreakdown.length }}</span>
+        </div>
+        
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Department</th>
+                <th>Total Employees</th>
+                <th>Average Performance</th>
+                <th>Rating</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let dept of dashboardData.departmentBreakdown">
+                <td class="dept-name">{{ dept.department }}</td>
+                <td class="text-center">{{ dept.totalEmployees }}</td>
+                <td class="text-center">{{ dept.averagePerformance.toFixed(1) }}</td>
+                <td>
+                  <span 
+                    class="performance-badge"
+                    [ngClass]="getPerformanceClass(dept.averagePerformance)"
+                  >
+                    {{ dept.averagePerformance >= 9 ? 'Excellent' : 
+                       dept.averagePerformance >= 7 ? 'Good' : 
+                       dept.averagePerformance >= 5 ? 'Average' : 'Needs Improvement' }}
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="no-data" *ngIf="dashboardData.departmentBreakdown.length === 0">
+          <p>No department data available for this period.</p>
+        </div>
+      </div>
+
+      <!-- Training Statistics Section -->
+      <div class="section" *ngIf="includeTrainingStats && dashboardData.trainingStats">
+        <div class="section-header">
+          <h4>📚 Training Statistics</h4>
+        </div>
+        
+        <div class="stats-grid">
+          <div class="stat-card total">
+            <div class="stat-icon">📋</div>
+            <div class="stat-info">
+              <div class="stat-value">{{ dashboardData.trainingStats.totalSessions }}</div>
+              <div class="stat-label">Total Sessions</div>
+            </div>
+          </div>
+
+          <div class="stat-card completed">
+            <div class="stat-icon">✅</div>
+            <div class="stat-info">
+              <div class="stat-value">{{ dashboardData.trainingStats.completed }}</div>
+              <div class="stat-label">Completed</div>
+              <div class="stat-percentage">
+                {{ getCompletionPercentage(dashboardData.trainingStats.completed, dashboardData.trainingStats.totalSessions) }}%
+              </div>
+            </div>
+          </div>
+
+          <div class="stat-card pending">
+            <div class="stat-icon">⏳</div>
+            <div class="stat-info">
+              <div class="stat-value">{{ dashboardData.trainingStats.pending }}</div>
+              <div class="stat-label">Pending</div>
+              <div class="stat-percentage">
+                {{ getCompletionPercentage(dashboardData.trainingStats.pending, dashboardData.trainingStats.totalSessions) }}%
+              </div>
+            </div>
+          </div>
+
+          <div class="stat-card overdue">
+            <div class="stat-icon">⚠️</div>
+            <div class="stat-info">
+              <div class="stat-value">{{ dashboardData.trainingStats.overdue }}</div>
+              <div class="stat-label">Overdue</div>
+              <div class="stat-percentage">
+                {{ getCompletionPercentage(dashboardData.trainingStats.overdue, dashboardData.trainingStats.totalSessions) }}%
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading" *ngIf="isGenerating">
+      <div class="spinner"></div>
+      <p>Generating dashboard report...</p>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="!dashboardData && !isGenerating && !errorMessage">
+      <div class="empty-icon">📊</div>
+      <h3>No Data Available</h3>
+      <p>Click "Generate Report" to load the dashboard data.</p>
+    </div>
+  </div>
+</div>

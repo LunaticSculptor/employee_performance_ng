@@ -1,0 +1,187 @@
+/* src/app/features/login/login.component.css */
+
+.login-page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background-color: #f4f4f4;
+  padding: 20px;
+}
+
+.container {
+  background: white;
+  padding: 30px;
+  border-radius: 8px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  max-width: 400px;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+h2 {
+  text-align: center;
+  color: #007bff;
+  margin-bottom: 10px;
+  font-size: 24px;
+}
+
+h3 {
+  text-align: center;
+  margin-bottom: 20px;
+  font-size: 20px;
+}
+
+.form-group {
+  margin-bottom: 15px;
+}
+
+label {
+  font-weight: bold;
+  display: block;
+  margin-bottom: 5px;
+  font-size: 14px;
+}
+
+input[type="email"],
+input[type="password"] {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  font-size: 14px;
+  transition: border-color 0.3s ease;
+}
+
+input[type="email"]:focus,
+input[type="password"]:focus {
+  outline: none;
+  border-color: #007bff;
+}
+
+input.error {
+  border-color: #dc3545;
+}
+
+.error-message {
+  color: #dc3545;
+  font-size: 12px;
+  margin-top: 5px;
+  display: block;
+}
+
+.remember-me,
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  margin-top: 15px;
+  margin-bottom: 10px;
+}
+
+.remember-me input[type="checkbox"],
+.theme-toggle input[type="checkbox"] {
+  width: auto;
+  margin-right: 8px;
+  cursor: pointer;
+}
+
+.remember-me label,
+.theme-toggle label {
+  margin-bottom: 0;
+  cursor: pointer;
+  font-weight: normal;
+}
+
+button {
+  width: 100%;
+  padding: 12px;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  margin-top: 20px;
+  cursor: pointer;
+  border-radius: 5px;
+  font-size: 16px;
+  font-weight: bold;
+  transition: background-color 0.3s ease;
+}
+
+button:hover:not(:disabled) {
+  background-color: #0056b3;
+}
+
+button:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+}
+
+.demo-info {
+  margin-top: 20px;
+  padding: 15px;
+  background-color: #e7f3ff;
+  border-radius: 5px;
+  border-left: 4px solid #007bff;
+}
+
+.demo-info p {
+  margin: 0 0 10px 0;
+  font-weight: bold;
+  color: #007bff;
+}
+
+.demo-info ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.demo-info li {
+  padding: 5px 0;
+  font-size: 13px;
+  color: #555;
+}
+
+/* Dark Theme Support */
+:host-context(body.dark-theme) .container {
+  background-color: #2d2d2d;
+  color: #e0e0e0;
+}
+
+:host-context(body.dark-theme) h2 {
+  color: #4da3ff;
+}
+
+:host-context(body.dark-theme) input[type="email"],
+:host-context(body.dark-theme) input[type="password"] {
+  background-color: #3a3a3a;
+  color: #e0e0e0;
+  border-color: #555;
+}
+
+:host-context(body.dark-theme) .demo-info {
+  background-color: #1e3a5f;
+  border-left-color: #4da3ff;
+}
+
+:host-context(body.dark-theme) .demo-info p {
+  color: #4da3ff;
+}
+
+:host-context(body.dark-theme) .demo-info li {
+  color: #b0b0b0;
+}
+
+/* Responsive Design */
+@media (max-width: 480px) {
+  .container {
+    padding: 20px;
+  }
+
+  h2 {
+    font-size: 20px;
+  }
+
+  h3 {
+    font-size: 18px;
+  }
+}

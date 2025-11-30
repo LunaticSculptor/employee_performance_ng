@@ -1,0 +1,172 @@
+<!-- src/app/features/approve-bonus/approve-bonus.component.html -->
+
+<div class="page-container">
+  <div class="container">
+    <h2>Approve Employee Bonus</h2>
+    <p class="subtitle">Approve bonuses for employees with 3+ approved reviews</p>
+
+    <!-- Loading State -->
+    <div class="loading" *ngIf="isLoading">
+      <div class="spinner"></div>
+      <p>Loading eligible employees...</p>
+    </div>
+
+    <!-- No Eligible Employees -->
+    <div class="info-card warning" *ngIf="!isLoading && eligibleEmployees.length === 0 && !errorMessage">
+      <div class="info-icon">⚠️</div>
+      <div class="info-content">
+        <h4>No Eligible Employees</h4>
+        <p>There are currently no employees eligible for bonus approval. Employees need at least 3 approved reviews to be eligible.</p>
+      </div>
+    </div>
+
+    <!-- Form -->
+    <form [formGroup]="bonusForm" (ngSubmit)="onSubmit()" *ngIf="!isLoading && eligibleEmployees.length > 0">
+      <!-- Employee Selection -->
+      <div class="form-group">
+        <label for="employee">Select Employee <span class="required">*</span></label>
+        <select 
+          id="employee" 
+          formControlName="employeeId"
+          [class.error]="employeeId?.invalid && employeeId?.touched"
+        >
+          <option value="">-- Choose an Employee --</option>
+          <option *ngFor="let emp of eligibleEmployees" [value]="emp.id">
+            {{ emp.name }} ({{ emp.email }}) - {{ emp.reviewCount }} reviews
+          </option>
+        </select>
+        <div class="error-message" *ngIf="employeeId?.invalid && employeeId?.touched">
+          <span *ngIf="employeeId?.errors?.['required']">Please select an employee</span>
+        </div>
+      </div>
+
+      <!-- Employee Details Card -->
+      <div class="employee-details-card" *ngIf="getSelectedEmployee()">
+        <h4>Employee Details</h4>
+        <div class="details-grid">
+          <div class="detail-item">
+            <span class="detail-label">Name:</span>
+            <span class="detail-value">{{ getSelectedEmployee()?.name }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Email:</span>
+            <span class="detail-value">{{ getSelectedEmployee()?.email }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Department:</span>
+            <span class="detail-value">{{ getSelectedEmployee()?.department?.name || 'N/A' }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Reviews:</span>
+            <span class="detail-value">{{ getSelectedEmployee()?.reviewCount }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Avg Score:</span>
+            <span class="detail-value">{{ getSelectedEmployee()?.averageScore?.toFixed(1) || 'N/A' }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Manager:</span>
+            <span class="detail-value">{{ getSelectedEmployee()?.manager?.name || 'N/A' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bonus Amount -->
+      <div class="form-group">
+        <label for="bonusAmount">Bonus Amount ($) <span class="required">*</span></label>
+        <input 
+          type="number" 
+          id="bonusAmount" 
+          formControlName="bonusAmount"
+          min="100"
+          step="100"
+          placeholder="Enter bonus amount (minimum $100)"
+          [class.error]="bonusAmount?.invalid && bonusAmount?.touched"
+        >
+        <div class="bonus-suggestions">
+          <button 
+            type="button" 
+            class="suggestion-btn"
+            *ngFor="let amount of [500, 1000, 2000, 5000]"
+            (click)="bonusForm.patchValue({ bonusAmount: amount })"
+          >
+            ${{ amount }}
+          </button>
+        </div>
+        <div class="error-message" *ngIf="bonusAmount?.invalid && bonusAmount?.touched">
+          <span *ngIf="bonusAmount?.errors?.['required']">Bonus amount is required</span>
+          <span *ngIf="bonusAmount?.errors?.['min']">Bonus amount must be at least $100</span>
+        </div>
+      </div>
+
+      <!-- Approval Preview -->
+      <div class="approval-preview" *ngIf="getSelectedEmployee() && bonusAmount?.valid">
+        <h4>Approval Summary</h4>
+        <div class="preview-content">
+          <div class="preview-row">
+            <span class="preview-label">Employee:</span>
+            <span class="preview-value">{{ getSelectedEmployee()?.name }}</span>
+          </div>
+          <div class="preview-row">
+            <span class="preview-label">Bonus Amount:</span>
+            <span class="preview-value bonus-highlight">${{ bonusAmount?.value }}</span>
+          </div>
+          <div class="preview-row">
+            <span class="preview-label">Reviews Count:</span>
+            <span class="preview-value">{{ getSelectedEmployee()?.reviewCount }}</span>
+          </div>
+          <div class="preview-row">
+            <span class="preview-label">Average Score:</span>
+            <span class="preview-value">{{ getSelectedEmployee()?.averageScore?.toFixed(1) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Success Message -->
+      <div class="success-message" *ngIf="successMessage">
+        ✓ {{ successMessage }}
+      </div>
+
+      <!-- Error Message -->
+      <div class="error-message" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </div>
+
+      <!-- Buttons -->
+      <div class="button-group">
+        <button 
+          type="submit" 
+          class="approve-btn"
+          [disabled]="isSubmitting || bonusForm.invalid"
+        >
+          <span *ngIf="!isSubmitting">✓ Approve Bonus</span>
+          <span *ngIf="isSubmitting">Processing...</span>
+        </button>
+
+        <button 
+          type="button" 
+          class="reset-btn"
+          (click)="resetForm()"
+          [disabled]="isSubmitting"
+        >
+          Reset
+        </button>
+      </div>
+    </form>
+
+    <!-- Information Card -->
+    <div class="info-card">
+      <div class="info-icon">ℹ️</div>
+      <div class="info-content">
+        <h4>Bonus Approval Guidelines</h4>
+        <ul>
+          <li><strong>Eligibility:</strong> Employees must have at least 3 approved performance reviews</li>
+          <li><strong>Minimum Amount:</strong> Bonuses must be at least $100</li>
+          <li><strong>Performance-Based:</strong> Consider average performance score when determining amount</li>
+          <li><strong>Budget:</strong> Ensure bonus approvals align with departmental budgets</li>
+          <li><strong>Documentation:</strong> All bonus approvals are logged and auditable</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>

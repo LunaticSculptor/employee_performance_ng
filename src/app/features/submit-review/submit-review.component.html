@@ -1,0 +1,113 @@
+<!-- src/app/features/submit-review/submit-review.component.html -->
+
+<div class="page-container">
+  <div class="container">
+    <h2>Submit Performance Review</h2>
+    <p class="subtitle">Rate employee performance on a scale of 1-10</p>
+
+    <!-- Loading State -->
+    <div class="loading" *ngIf="isLoading">
+      <div class="spinner"></div>
+      <p>Loading employees...</p>
+    </div>
+
+    <!-- Form -->
+    <form [formGroup]="reviewForm" (ngSubmit)="onSubmit()" *ngIf="!isLoading">
+      <!-- Employee Selection -->
+      <div class="form-group">
+        <label for="employee">Select Employee <span class="required">*</span></label>
+        <select 
+          id="employee" 
+          formControlName="employeeId"
+          [class.error]="employeeId?.invalid && employeeId?.touched"
+        >
+          <option value="">-- Choose an Employee --</option>
+          <option *ngFor="let emp of employees" [value]="emp.id">
+            {{ emp.name }} ({{ emp.email }})
+          </option>
+        </select>
+        <div class="error-message" *ngIf="employeeId?.invalid && employeeId?.touched">
+          <span *ngIf="employeeId?.errors?.['required']">Please select an employee</span>
+        </div>
+      </div>
+
+      <!-- Score Input -->
+      <div class="form-group">
+        <label for="score">Performance Score (1-10) <span class="required">*</span></label>
+        <input 
+          type="number" 
+          id="score" 
+          formControlName="score"
+          min="1" 
+          max="10"
+          step="0.1"
+          placeholder="Enter score between 1 and 10"
+          [class.error]="score?.invalid && score?.touched"
+        >
+        <div class="score-helper">
+          <span class="score-label poor">1-4: Needs Improvement</span>
+          <span class="score-label average">5-6: Satisfactory</span>
+          <span class="score-label good">7-8: Good</span>
+          <span class="score-label excellent">9-10: Excellent</span>
+        </div>
+        <div class="error-message" *ngIf="score?.invalid && score?.touched">
+          <span *ngIf="score?.errors?.['required']">Score is required</span>
+          <span *ngIf="score?.errors?.['min']">Score must be at least 1</span>
+          <span *ngIf="score?.errors?.['max']">Score must not exceed 10</span>
+        </div>
+      </div>
+
+      <!-- Preview Card -->
+      <div class="preview-card" *ngIf="getSelectedEmployeeName() && score?.valid">
+        <h4>Review Preview</h4>
+        <div class="preview-content">
+          <p><strong>Employee:</strong> {{ getSelectedEmployeeName() }}</p>
+          <p><strong>Score:</strong> {{ score?.value }}</p>
+        </div>
+      </div>
+
+      <!-- Success Message -->
+      <div class="success-message" *ngIf="successMessage">
+        ✓ {{ successMessage }}
+      </div>
+
+      <!-- Error Message -->
+      <div class="error-message" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </div>
+
+      <!-- Buttons -->
+      <div class="button-group">
+        <button 
+          type="submit" 
+          class="submit-btn"
+          [disabled]="isSubmitting || reviewForm.invalid"
+        >
+          <span *ngIf="!isSubmitting">Submit Review</span>
+          <span *ngIf="isSubmitting">Submitting...</span>
+        </button>
+
+        <button 
+          type="button" 
+          class="reset-btn"
+          (click)="resetForm()"
+          [disabled]="isSubmitting"
+        >
+          Reset
+        </button>
+      </div>
+    </form>
+
+    <!-- Instructions -->
+    <div class="instructions-card">
+      <h4>📋 Guidelines for Performance Reviews</h4>
+      <ul>
+        <li>Reviews should be based on objective performance metrics</li>
+        <li>Consider consistency, quality of work, and deadline adherence</li>
+        <li>Scores should reflect the most recent review period</li>
+        <li>A score of 9-10 indicates exceptional performance</li>
+        <li>Regular reviews help track employee growth and development</li>
+      </ul>
+    </div>
+  </div>
+</div>

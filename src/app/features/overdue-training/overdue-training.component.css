@@ -1,0 +1,498 @@
+/* src/app/features/overdue-training/overdue-training.component.css */
+
+.page-container {
+  padding: 20px;
+  min-height: calc(100vh - 60px);
+}
+
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  background: white;
+  padding: 30px;
+  border-radius: 8px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+h2 {
+  color: #333;
+  margin: 0;
+}
+
+.header-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.toggle-drag-btn,
+.export-btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.toggle-drag-btn {
+  background-color: #6c757d;
+  color: white;
+}
+
+.toggle-drag-btn.active {
+  background-color: #17a2b8;
+}
+
+.toggle-drag-btn:hover {
+  opacity: 0.9;
+}
+
+.export-btn {
+  background-color: #28a745;
+  color: white;
+}
+
+.export-btn:hover:not(:disabled) {
+  background-color: #218838;
+}
+
+.export-btn:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+}
+
+/* Filter Form */
+.filter-form {
+  background-color: #f8f9fa;
+  padding: 20px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.filter-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+  align-items: end;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  font-size: 14px;
+}
+
+.reset-btn {
+  width: 100%;
+  padding: 10px;
+  background-color: #6c757d;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background-color 0.3s ease;
+}
+
+.reset-btn:hover {
+  background-color: #5a6268;
+}
+
+/* Results Info */
+.results-info {
+  margin-bottom: 15px;
+  padding: 12px;
+  background-color: #e7f3ff;
+  border-left: 4px solid #007bff;
+  border-radius: 4px;
+}
+
+.results-info p {
+  margin: 5px 0;
+  font-size: 14px;
+  color: #333;
+}
+
+.drag-hint {
+  color: #17a2b8;
+  font-weight: 500;
+}
+
+/* Table Styles */
+.table-wrapper {
+  overflow-x: auto;
+  margin-bottom: 20px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+}
+
+th, td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+}
+
+th {
+  background-color: #007bff;
+  color: white;
+  font-weight: bold;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+tr:hover {
+  background-color: #f8f9fa;
+}
+
+.employee-name {
+  font-weight: 600;
+  color: #333;
+}
+
+/* Drag Handle */
+.drag-handle-header {
+  width: 40px;
+  text-align: center;
+}
+
+.drag-handle {
+  width: 40px;
+  text-align: center;
+  cursor: grab;
+  color: #6c757d;
+}
+
+.drag-icon {
+  font-size: 18px;
+  user-select: none;
+}
+
+tr.draggable {
+  cursor: move;
+}
+
+tr.cdk-drag-preview {
+  background: white;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+  opacity: 0.9;
+}
+
+tr.cdk-drag-placeholder {
+  opacity: 0.5;
+  background: #e3f2fd;
+}
+
+tr.cdk-drag-animating {
+  transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+/* Status Badges */
+.status-badge {
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: bold;
+  display: inline-block;
+}
+
+.status-overdue {
+  background-color: #f8d7da;
+  color: #721c24;
+}
+
+.status-pending {
+  background-color: #fff3cd;
+  color: #856404;
+}
+
+.status-completed {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+.days-overdue {
+  color: #dc3545;
+  font-weight: 600;
+}
+
+/* Mobile Card View */
+.mobile-view {
+  display: none;
+}
+
+.training-card {
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 15px;
+  margin-bottom: 15px;
+  transition: all 0.3s ease;
+}
+
+.training-card.draggable {
+  cursor: move;
+}
+
+.training-card.cdk-drag-preview {
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+  opacity: 0.9;
+}
+
+.training-card.cdk-drag-placeholder {
+  opacity: 0.5;
+  background: #e3f2fd;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #e0e0e0;
+}
+
+.card-number {
+  width: 30px;
+  height: 30px;
+  background-color: #007bff;
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.drag-handle-mobile {
+  font-size: 24px;
+  color: #6c757d;
+  cursor: grab;
+}
+
+.card-content h4 {
+  margin: 0 0 12px 0;
+  color: #333;
+  font-size: 16px;
+}
+
+.card-detail {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.detail-label {
+  font-weight: 600;
+  color: #666;
+}
+
+/* Loading State */
+.loading {
+  text-align: center;
+  padding: 40px;
+}
+
+.loading p {
+  margin-top: 15px;
+  color: #666;
+  font-size: 14px;
+}
+
+.spinner {
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid #007bff;
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  animation: spin 1s linear infinite;
+  margin: 0 auto;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* No Results */
+.no-results {
+  text-align: center;
+  padding: 40px;
+  color: #666;
+}
+
+.no-results p {
+  margin: 10px 0;
+  font-size: 16px;
+}
+
+.hint {
+  font-size: 14px;
+  color: #999;
+}
+
+/* Info Card */
+.info-card {
+  background-color: #d1ecf1;
+  border-left: 4px solid #17a2b8;
+  border-radius: 5px;
+  padding: 20px;
+  margin-top: 30px;
+  display: flex;
+  gap: 15px;
+}
+
+.info-icon {
+  font-size: 28px;
+  flex-shrink: 0;
+}
+
+.info-content h4 {
+  margin: 0 0 10px 0;
+  color: #0c5460;
+  font-size: 16px;
+}
+
+.info-content ul {
+  margin: 10px 0 0 0;
+  padding-left: 20px;
+}
+
+.info-content li {
+  margin-bottom: 8px;
+  color: #0c5460;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Dark Theme */
+:host-context(body.dark-theme) .container {
+  background-color: #2d2d2d;
+  color: #e0e0e0;
+}
+
+:host-context(body.dark-theme) h2 {
+  color: #e0e0e0;
+}
+
+:host-context(body.dark-theme) .filter-form {
+  background-color: #3a3a3a;
+}
+
+:host-context(body.dark-theme) table {
+  background-color: #2d2d2d;
+}
+
+:host-context(body.dark-theme) th {
+  background-color: #1e5a8e;
+}
+
+:host-context(body.dark-theme) td {
+  border-bottom-color: #444;
+}
+
+:host-context(body.dark-theme) tr:hover {
+  background-color: #3a3a3a;
+}
+
+:host-context(body.dark-theme) .employee-name {
+  color: #e0e0e0;
+}
+
+:host-context(body.dark-theme) .training-card {
+  background-color: #3a3a3a;
+  border-color: #555;
+}
+
+:host-context(body.dark-theme) .card-content h4 {
+  color: #e0e0e0;
+}
+
+:host-context(body.dark-theme) .detail-label {
+  color: #b0b0b0;
+}
+
+:host-context(body.dark-theme) .results-info {
+  background-color: #1e3a5f;
+  border-left-color: #4da3ff;
+}
+
+:host-context(body.dark-theme) .results-info p {
+  color: #e0e0e0;
+}
+
+:host-context(body.dark-theme) .info-card {
+  background-color: #1e3a5f;
+  border-left-color: #5bc0de;
+}
+
+:host-context(body.dark-theme) .info-content h4,
+:host-context(body.dark-theme) .info-content li {
+  color: #e0e0e0;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .page-container {
+    padding: 10px;
+  }
+
+  .container {
+    padding: 20px;
+  }
+
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .header-actions {
+    width: 100%;
+  }
+
+  .toggle-drag-btn,
+  .export-btn {
+    flex: 1;
+  }
+
+  .filter-row {
+    grid-template-columns: 1fr;
+  }
+
+  /* Hide desktop table on mobile */
+  .desktop-view {
+    display: none;
+  }
+
+  /* Show mobile cards */
+  .mobile-view {
+    display: block;
+  }
+}
